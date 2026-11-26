@@ -32,26 +32,14 @@ public class EmployeeService {
 
         employee.setDepartment(department);
         Employee savedEmployee = employeeRepository.save(employee);
-        return new EmployeeResponse(
-                savedEmployee.getId(),
-                savedEmployee.getName(),
-                savedEmployee.getDepartment().getId(),
-                savedEmployee.getDepartment().getName(),
-                savedEmployee.getAddress()
-        );
+        return mapToResponse(savedEmployee);
     }
 
     public List<EmployeeResponse> getAllEmployees() {
 
         return employeeRepository.findAll()
                 .stream()
-                .map(employee -> new EmployeeResponse(
-                        employee.getId(),
-                        employee.getName(),
-                        employee.getDepartment().getId(),
-                        employee.getDepartment().getName(),
-                        employee.getAddress()
-                ))
+                .map(this::mapToResponse)
                 .toList();
     }
 
@@ -60,13 +48,7 @@ public class EmployeeService {
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Employee not found"));
 
-        return new EmployeeResponse(
-                employee.getId(),
-                employee.getName(),
-                employee.getDepartment().getId(),
-                employee.getDepartment().getName(),
-                employee.getAddress()
-        );
+        return mapToResponse(employee);
     }
 
     public EmployeeResponse updateEmployee(Long id, EmployeeRequest request) {
@@ -85,13 +67,7 @@ public class EmployeeService {
 
         Employee updatedEmployee = employeeRepository.save(employee);
 
-        return new EmployeeResponse(
-                updatedEmployee.getId(),
-                updatedEmployee.getName(),
-                updatedEmployee.getDepartment().getId(),
-                updatedEmployee.getDepartment().getName(),
-                updatedEmployee.getAddress()
-        );
+        return mapToResponse(updatedEmployee);
     }
 
     public void deleteEmployee(Long id) {
@@ -99,5 +75,19 @@ public class EmployeeService {
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(()->new RuntimeException(("Employee not found")));
         employeeRepository.delete(employee);
+    }
+
+
+    private EmployeeResponse mapToResponse(Employee employee) {
+
+        Department department = employee.getDepartment();
+
+        return new EmployeeResponse(
+                employee.getId(),
+                employee.getName(),
+                department.getId(),
+                department.getName(),
+                employee.getAddress()
+        );
     }
 }
